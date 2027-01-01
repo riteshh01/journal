@@ -58,9 +58,8 @@ export default function DashboardPage() {
 
       {/* Loading state */}
       {loading && !data && (
-        <div className="flex flex-col items-center justify-center py-24 gap-3">
+        <div className="flex items-center justify-center py-24">
           <Spinner size="lg" />
-          <p className="text-xs text-text-muted">Loading dashboard metrics...</p>
         </div>
       )}
 

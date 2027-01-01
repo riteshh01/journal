@@ -4,10 +4,11 @@ import { ThemeProvider } from '../hooks/useTheme';
 import { AuthProvider } from '../hooks/useAuth';
 import { ViewportScrollRestoration } from '../components/layout/ViewportScrollRestoration';
 import { ToastProvider } from '../components/ui/Toast';
+import { Snowfall } from '../components/layout/Snowfall';
 
 export const metadata: Metadata = {
   title: 'Personal Journal & Life Dashboard',
-  description: 'Private single-user life dashboard, journal, goals, coding profiles, and media manager.',
+  description: 'Private single-user life dashboard, journal, goals, and media manager.',
 };
 
 export const viewport: Viewport = {
@@ -46,6 +47,7 @@ export default function RootLayout({
         <ViewportScrollRestoration />
         <ToastProvider>
           <ThemeProvider>
+            <Snowfall />
             <AuthProvider>{children}</AuthProvider>
           </ThemeProvider>
         </ToastProvider>

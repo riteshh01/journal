@@ -7,7 +7,6 @@ import {
   LayoutDashboard,
   BookOpen,
   Target,
-  Code2,
   Image as ImageIcon,
   LogOut,
   Menu,
@@ -30,7 +29,6 @@ export function Navbar() {
     { label: 'Dashboard', href: '/', icon: LayoutDashboard },
     { label: 'Journal', href: '/journal', icon: BookOpen },
     { label: 'Goals', href: '/goals', icon: Target },
-    { label: 'Coding', href: '/coding', icon: Code2 },
     { label: 'Media', href: '/media', icon: ImageIcon },
   ];
 

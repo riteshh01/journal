@@ -61,32 +61,6 @@ export interface Media {
   created_at: string;
 }
 
-export type CodingPlatform = 'leetcode' | 'codeforces' | 'codechef' | 'gfg';
-
-export interface CodingProfile {
-  platform: CodingPlatform;
-  username: string;
-  problemsSolved: number;
-  rating?: number | null;
-  ranking?: string | null;
-  profileUrl: string;
-}
-
-export interface DailyActivityItem {
-  date: string;
-  count: number;
-  level: 0 | 1 | 2 | 3 | 4;
-}
-
-export interface CodingSummary {
-  totalSolved: number;
-  currentStreak: number;
-  maxStreak: number;
-  activeDaysCount: number;
-  profiles: CodingProfile[];
-  dailyActivity: DailyActivityItem[];
-}
-
 export interface JournalDailyActivity {
   date: string;
   label: string;

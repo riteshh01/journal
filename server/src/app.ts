@@ -15,7 +15,6 @@ import journalRoutes from './routes/journal.routes.js';
 import goalsRoutes from './routes/goals.routes.js';
 import mediaRoutes from './routes/media.routes.js';
 import dashboardRoutes from './routes/dashboard.routes.js';
-import codingRoutes from './routes/coding.routes.js';
 import { AuthService } from './services/auth.service.js';
 
 // Sync configured environment seed credentials if present
@@ -135,7 +134,6 @@ app.use('/api/journal', journalRoutes);
 app.use('/api/goals', goalsRoutes);
 app.use('/api/media', mediaRoutes);
 app.use('/api/dashboard', dashboardRoutes);
-app.use('/api/coding', codingRoutes);
 
 // 404 handler for unknown routes
 app.use((_req: Request, res: Response) => {
