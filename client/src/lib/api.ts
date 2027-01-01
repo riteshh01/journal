@@ -54,6 +54,8 @@ async function request<T>(
   return (data.data !== undefined ? data.data : data) as T;
 }
 
+const inFlightGets = new Map<string, Promise<any>>();
+
 export const api = {
   get: <T>(endpoint: string, queryParams?: Record<string, string | number | undefined>) => {
     let url = endpoint;
@@ -69,7 +71,18 @@ export const api = {
         url += `${url.includes('?') ? '&' : '?'}${queryString}`;
       }
     }
-    return request<T>(url, { method: 'GET', cache: 'no-store' });
+
+    const existing = inFlightGets.get(url);
+    if (existing) {
+      return existing as Promise<T>;
+    }
+
+    const promise = request<T>(url, { method: 'GET', cache: 'no-store' }).finally(() => {
+      inFlightGets.delete(url);
+    });
+
+    inFlightGets.set(url, promise);
+    return promise;
   },
 
   post: <T>(endpoint: string, body?: any) => {

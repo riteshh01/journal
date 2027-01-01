@@ -2,6 +2,9 @@ import bcrypt from 'bcryptjs';
 import { query } from '../config/db.js';
 import { env } from '../config/env.js';
 import { User, UserProfile } from '../types/index.js';
+import { userCache } from '../utils/cache.js';
+
+const PROFILE_CACHE_TTL_MS = 60_000;
 
 export class AuthService {
   /**
@@ -54,12 +57,14 @@ export class AuthService {
       }
       if (res.rows.length > 0) {
         const u = res.rows[0];
-        return {
+        const profile: UserProfile = {
           id: u.id,
           email: u.email,
           display_name: u.display_name,
           banner_text: u.banner_text,
         };
+        userCache.set(profile.id, 'profile', profile, PROFILE_CACHE_TTL_MS);
+        return profile;
       }
     }
 
@@ -75,12 +80,14 @@ export class AuthService {
       }
       if (res.rows.length > 0) {
         const u = res.rows[0];
-        return {
+        const profile: UserProfile = {
           id: u.id,
           email: u.email,
           display_name: u.display_name,
           banner_text: u.banner_text,
         };
+        userCache.set(profile.id, 'profile', profile, PROFILE_CACHE_TTL_MS);
+        return profile;
       }
     }
 
@@ -100,31 +107,35 @@ export class AuthService {
       throw new Error('Invalid credentials');
     }
 
-    return {
+    const profile: UserProfile = {
       id: user.id,
       email: user.email,
       display_name: user.display_name,
       banner_text: user.banner_text,
     };
+    userCache.set(profile.id, 'profile', profile, PROFILE_CACHE_TTL_MS);
+    return profile;
   }
 
 
   static async getUserById(userId: string): Promise<UserProfile | null> {
-    const res = await query<User>(
-      'SELECT id, email, display_name, banner_text FROM users WHERE id = $1',
-      [userId]
-    );
+    return userCache.getOrLoad(userId, 'profile', PROFILE_CACHE_TTL_MS, async () => {
+      const res = await query<User>(
+        'SELECT id, email, display_name, banner_text FROM users WHERE id = $1',
+        [userId]
+      );
 
-    const user = res.rows[0];
-    if (!user) {
-      return null;
-    }
+      const user = res.rows[0];
+      if (!user) {
+        return null;
+      }
 
-    return {
-      id: user.id,
-      email: user.email,
-      display_name: user.display_name,
-      banner_text: user.banner_text,
-    };
+      return {
+        id: user.id,
+        email: user.email,
+        display_name: user.display_name,
+        banner_text: user.banner_text,
+      };
+    });
   }
 }

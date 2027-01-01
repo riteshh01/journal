@@ -1,24 +1,35 @@
 import { query } from '../config/db.js';
 import { User, UserProfile } from '../types/index.js';
+import { userCache } from '../utils/cache.js';
+
+const PROFILE_CACHE_TTL_MS = 60_000;
 
 export class ProfileService {
   static async getProfile(userId: string): Promise<UserProfile> {
-    const res = await query<User>(
-      'SELECT id, email, display_name, banner_text FROM users WHERE id = $1',
-      [userId]
-    );
+    const profile = await userCache.getOrLoad(userId, 'profile', PROFILE_CACHE_TTL_MS, async () => {
+      const res = await query<User>(
+        'SELECT id, email, display_name, banner_text FROM users WHERE id = $1',
+        [userId]
+      );
 
-    const user = res.rows[0];
-    if (!user) {
+      const user = res.rows[0];
+      if (!user) {
+        return null;
+      }
+
+      return {
+        id: user.id,
+        email: user.email,
+        display_name: user.display_name,
+        banner_text: user.banner_text,
+      };
+    });
+
+    if (!profile) {
       throw new Error('User not found');
     }
 
-    return {
-      id: user.id,
-      email: user.email,
-      display_name: user.display_name,
-      banner_text: user.banner_text,
-    };
+    return profile;
   }
 
   static async updateProfile(
@@ -40,11 +51,14 @@ export class ProfileService {
       throw new Error('User not found');
     }
 
-    return {
+    const updated: UserProfile = {
       id: user.id,
       email: user.email,
       display_name: user.display_name,
       banner_text: user.banner_text,
     };
+
+    userCache.set(userId, 'profile', updated, PROFILE_CACHE_TTL_MS);
+    return updated;
   }
 }

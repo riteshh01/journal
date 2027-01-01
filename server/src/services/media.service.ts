@@ -94,24 +94,25 @@ export class MediaService {
     const { type, page, limit } = params;
     const offset = (page - 1) * limit;
 
-    const countRes = await query<{ count: string }>(
-      'SELECT COUNT(*) FROM media WHERE user_id = $1 AND media_type = $2',
-      [userId, type]
-    );
+    const [countRes, mediaRes] = await Promise.all([
+      query<{ count: string }>(
+        'SELECT COUNT(*) FROM media WHERE user_id = $1 AND media_type = $2',
+        [userId, type]
+      ),
+      query<Media>(
+        `
+        SELECT id, user_id, media_type, cloudinary_public_id, url, thumbnail_url,
+               caption, mime_type, size_bytes, journal_entry_id,
+               TO_CHAR(taken_on, 'YYYY-MM-DD') AS taken_on, created_at
+        FROM media
+        WHERE user_id = $1 AND media_type = $2
+        ORDER BY created_at DESC
+        LIMIT $3 OFFSET $4
+        `,
+        [userId, type, limit, offset]
+      ),
+    ]);
     const total = parseInt(countRes.rows[0].count, 10);
-
-    const mediaRes = await query<Media>(
-      `
-      SELECT id, user_id, media_type, cloudinary_public_id, url, thumbnail_url,
-             caption, mime_type, size_bytes, journal_entry_id,
-             TO_CHAR(taken_on, 'YYYY-MM-DD') AS taken_on, created_at
-      FROM media
-      WHERE user_id = $1 AND media_type = $2
-      ORDER BY created_at DESC
-      LIMIT $3 OFFSET $4
-      `,
-      [userId, type, limit, offset]
-    );
 
     return {
       media: mediaRes.rows,

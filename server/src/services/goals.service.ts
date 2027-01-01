@@ -1,6 +1,7 @@
 import { query } from '../config/db.js';
 import { Goal, GoalStatus } from '../types/index.js';
 import { CreateGoalInput, UpdateGoalInput } from '../validators/index.js';
+import { userCache } from '../utils/cache.js';
 
 export interface GoalListParams {
   status?: GoalStatus;
@@ -32,32 +33,33 @@ export class GoalsService {
 
     const whereClause = conditions.join(' AND ');
 
-    const countRes = await query<{ count: string }>(
-      `SELECT COUNT(*) FROM goals WHERE ${whereClause}`,
-      values
-    );
+    const queryValues = [...values, limit, offset];
+    const [countRes, goalsRes] = await Promise.all([
+      query<{ count: string }>(
+        `SELECT COUNT(*) FROM goals WHERE ${whereClause}`,
+        values
+      ),
+      query<Goal>(
+        `
+        SELECT id, user_id, title, description, category, priority, status, progress,
+               TO_CHAR(target_date, 'YYYY-MM-DD') AS target_date, created_at, updated_at
+        FROM goals
+        WHERE ${whereClause}
+        ORDER BY
+          CASE status
+            WHEN 'active' THEN 1
+            WHEN 'paused' THEN 2
+            WHEN 'completed' THEN 3
+            WHEN 'dropped' THEN 4
+          END,
+          target_date ASC NULLS LAST,
+          created_at DESC
+        LIMIT $${queryValues.length - 1} OFFSET $${queryValues.length}
+        `,
+        queryValues
+      ),
+    ]);
     const total = parseInt(countRes.rows[0].count, 10);
-
-    values.push(limit, offset);
-    const goalsRes = await query<Goal>(
-      `
-      SELECT id, user_id, title, description, category, priority, status, progress,
-             TO_CHAR(target_date, 'YYYY-MM-DD') AS target_date, created_at, updated_at
-      FROM goals
-      WHERE ${whereClause}
-      ORDER BY
-        CASE status
-          WHEN 'active' THEN 1
-          WHEN 'paused' THEN 2
-          WHEN 'completed' THEN 3
-          WHEN 'dropped' THEN 4
-        END,
-        target_date ASC NULLS LAST,
-        created_at DESC
-      LIMIT $${values.length - 1} OFFSET $${values.length}
-      `,
-      values
-    );
 
     return {
       goals: goalsRes.rows,
@@ -88,6 +90,7 @@ export class GoalsService {
       ]
     );
 
+    userCache.invalidatePrefix(userId, 'dashboard:');
     return res.rows[0];
   }
 
@@ -160,7 +163,11 @@ export class GoalsService {
       values
     );
 
-    return res.rows[0] || null;
+    const updated = res.rows[0] || null;
+    if (updated) {
+      userCache.invalidatePrefix(userId, 'dashboard:');
+    }
+    return updated;
   }
 
   static async deleteGoal(userId: string, goalId: string): Promise<boolean> {
@@ -169,6 +176,10 @@ export class GoalsService {
       [goalId, userId]
     );
 
-    return (res.rowCount ?? 0) > 0;
+    const deleted = (res.rowCount ?? 0) > 0;
+    if (deleted) {
+      userCache.invalidatePrefix(userId, 'dashboard:');
+    }
+    return deleted;
   }
 }
