@@ -17,17 +17,24 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchSummary = useCallback(async () => {
-    setLoading(true);
-    setError(null);
+  const fetchSummary = useCallback(async (options?: { silent?: boolean }) => {
+    const isSilent = options?.silent ?? false;
+    if (!isSilent) {
+      setLoading(true);
+      setError(null);
+    }
     try {
       const todayStr = getTodayString();
       const summary = await api.get<DashboardSummary>(`/dashboard/summary?date=${todayStr}`);
       setData(summary);
     } catch (err: any) {
-      setError(err.message || 'Failed to load dashboard data');
+      if (!isSilent) {
+        setError(err.message || 'Failed to load dashboard data');
+      }
     } finally {
-      setLoading(false);
+      if (!isSilent) {
+        setLoading(false);
+      }
     }
   }, []);
 
@@ -45,7 +52,7 @@ export default function DashboardPage() {
         <TodayJournalTasksCard
           initialTodayEntry={data.todayEntry}
           initialTasks={data.todayTasks}
-          onTaskChanged={fetchSummary}
+          onTaskChanged={() => fetchSummary({ silent: true })}
         />
       )}
 
@@ -63,7 +70,7 @@ export default function DashboardPage() {
           <AlertCircle className="w-8 h-8 text-[#DC2626] mx-auto" />
           <h2 className="text-sm font-semibold text-text">Failed to load dashboard metrics</h2>
           <p className="text-xs text-text-muted">{error}</p>
-          <Button variant="primary" size="sm" onClick={fetchSummary} className="mt-2">
+          <Button variant="primary" size="sm" onClick={() => fetchSummary()} className="mt-2">
             <RefreshCw className="w-3.5 h-3.5 mr-1.5" />
             Retry
           </Button>

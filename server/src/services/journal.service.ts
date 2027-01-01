@@ -4,6 +4,7 @@ import { JournalEntry, JournalTask } from '../types/index.js';
 export interface JournalListParams {
   from?: string;
   to?: string;
+  q?: string;
   page: number;
   limit: number;
 }
@@ -12,9 +13,15 @@ export class JournalService {
   static async getEntries(
     userId: string,
     params: JournalListParams
-  ): Promise<{ entries: (JournalEntry & { task_count?: number; completed_task_count?: number })[]; total: number }> {
-    const { from, to, page, limit } = params;
-    const offset = (page - 1) * limit;
+  ): Promise<{
+    entries: (JournalEntry & { task_count?: number; completed_task_count?: number })[];
+    entryDates: string[];
+    total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+  }> {
+    const { from, to, q, page, limit } = params;
 
     const conditions: string[] = ['je.user_id = $1'];
     const values: any[] = [userId];
@@ -29,17 +36,37 @@ export class JournalService {
       conditions.push(`je.entry_date <= $${values.length}`);
     }
 
+    const trimmedQuery = q?.trim();
+    if (trimmedQuery) {
+      const escapedQuery = trimmedQuery.replace(/[\\%_]/g, '\\$&');
+      values.push(`%${escapedQuery}%`);
+      const paramIdx = values.length;
+      conditions.push(
+        `(je.title ILIKE $${paramIdx} ESCAPE '\\' OR je.content ILIKE $${paramIdx} ESCAPE '\\' OR TO_CHAR(je.entry_date, 'YYYY-MM-DD') ILIKE $${paramIdx} ESCAPE '\\')`
+      );
+    }
+
     const whereClause = conditions.join(' AND ');
 
-    // Total count
-    const countRes = await query<{ count: string }>(
-      `SELECT COUNT(*) FROM journal_entries je WHERE ${whereClause}`,
-      values
-    );
-    const total = parseInt(countRes.rows[0].count, 10);
+    // Total matching count & all recorded dates for calendar navigation
+    const [countRes, datesRes] = await Promise.all([
+      query<{ count: string }>(
+        `SELECT COUNT(*) FROM journal_entries je WHERE ${whereClause}`,
+        values
+      ),
+      query<{ entry_date: string }>(
+        `SELECT TO_CHAR(entry_date, 'YYYY-MM-DD') AS entry_date FROM journal_entries WHERE user_id = $1 ORDER BY entry_date DESC`,
+        [userId]
+      ),
+    ]);
 
-    // Entries with task counts
-    values.push(limit, offset);
+    const total = parseInt(countRes.rows[0].count, 10);
+    const totalPages = Math.max(1, Math.ceil(total / limit));
+    const effectivePage = Math.min(Math.max(1, page), totalPages);
+    const offset = (effectivePage - 1) * limit;
+
+    // Entries with task counts for current page
+    const queryValues = [...values, limit, offset];
     const entriesRes = await query<JournalEntry & { task_count: number; completed_task_count: number }>(
       `
       SELECT
@@ -56,15 +83,19 @@ export class JournalService {
       LEFT JOIN journal_tasks jt ON jt.journal_entry_id = je.id
       WHERE ${whereClause}
       GROUP BY je.id
-      ORDER BY je.entry_date DESC
-      LIMIT $${values.length - 1} OFFSET $${values.length}
+      ORDER BY je.entry_date DESC, je.id DESC
+      LIMIT $${queryValues.length - 1} OFFSET $${queryValues.length}
       `,
-      values
+      queryValues
     );
 
     return {
       entries: entriesRes.rows,
+      entryDates: datesRes.rows.map((r) => r.entry_date),
       total,
+      page: effectivePage,
+      limit,
+      totalPages,
     };
   }
 

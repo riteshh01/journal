@@ -111,8 +111,17 @@ export default function JournalDateEntryPage() {
         setNewTaskTitle('');
         toast.success('Task added');
         if (!entry) {
-          // Sync entry existence so delete button and entry ID are aligned
-          fetchEntry();
+          // Sync entry existence in-place without triggering a full-page reload
+          setEntry({
+            id: res.task.journal_entry_id,
+            user_id: res.task.user_id,
+            entry_date: dateStr,
+            title: title.trim() || `Journal Entry - ${dateStr}`,
+            content,
+            tasks: [res.task],
+            created_at: res.task.created_at,
+            updated_at: res.task.updated_at,
+          });
         }
       }
     } catch (err: any) {
@@ -181,13 +190,14 @@ export default function JournalDateEntryPage() {
       });
 
       setEntry(res.entry);
+      setTitle(res.entry.title);
+      setContent(res.entry.content);
       if (res.entry.tasks) {
         setTasks(res.entry.tasks);
       }
       setSaveSuccess(true);
       toast.success('Journal entry saved successfully');
-      router.push('/journal');
-      router.refresh();
+      setTimeout(() => setSaveSuccess(false), 3000);
     } catch (err: any) {
       const msg = err.message || 'Failed to save entry';
       setError(msg);
@@ -204,7 +214,6 @@ export default function JournalDateEntryPage() {
       setShowDeleteModal(false);
       toast.success('Journal entry deleted');
       router.push('/journal');
-      router.refresh();
     } catch (err: any) {
       const msg = err.message || 'Failed to delete entry';
       setError(msg);

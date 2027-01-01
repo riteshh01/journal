@@ -141,6 +141,19 @@ export interface DashboardSummary {
   }[];
 }
 
+export interface JournalPagination {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+}
+
+export interface JournalListResponse {
+  entries: JournalEntry[];
+  entryDates: string[];
+  pagination: JournalPagination;
+}
+
 export interface ApiResponse<T = any> {
   data?: T;
   error?: {

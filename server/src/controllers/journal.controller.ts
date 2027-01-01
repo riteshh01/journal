@@ -8,22 +8,35 @@ export class JournalController {
     try {
       const from = req.query.from as string | undefined;
       const to = req.query.to as string | undefined;
-      const page = req.query.page ? parseInt(req.query.page as string, 10) : 1;
-      const limit = req.query.limit ? parseInt(req.query.limit as string, 10) : 50;
+      const q = req.query.q as string | undefined;
+      const page = Number(req.query.page) || 1;
+      const limit = Number(req.query.limit) || 4;
 
-      const { entries, total } = await JournalService.getEntries(req.user!.userId, {
+      const result = await JournalService.getEntries(req.user!.userId, {
         from,
         to,
+        q,
         page,
         limit,
       });
 
-      sendSuccess(res, { entries }, 200, {
-        page,
-        limit,
-        total,
-        totalPages: Math.ceil(total / limit) || 1,
-      });
+      const pagination = {
+        page: result.page,
+        limit: result.limit,
+        total: result.total,
+        totalPages: result.totalPages,
+      };
+
+      sendSuccess(
+        res,
+        {
+          entries: result.entries,
+          entryDates: result.entryDates,
+          pagination,
+        },
+        200,
+        pagination
+      );
     } catch (error: any) {
       sendError(res, error.message || 'Failed to fetch journal entries', 'JOURNAL_FETCH_FAILED', 500);
     }

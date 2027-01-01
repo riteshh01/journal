@@ -24,8 +24,9 @@ export const upsertJournalSchema = z.object({
 export const journalQuerySchema = z.object({
   from: z.string().regex(dateRegex, 'Invalid from date format (YYYY-MM-DD)').optional(),
   to: z.string().regex(dateRegex, 'Invalid to date format (YYYY-MM-DD)').optional(),
+  q: z.string().trim().max(200).optional(),
   page: z.coerce.number().int().positive().default(1),
-  limit: z.coerce.number().int().positive().max(100).default(50),
+  limit: z.coerce.number().int().positive().max(100).default(4),
 });
 
 export const priorityLevelSchema = z.enum(['low', 'medium', 'high']);

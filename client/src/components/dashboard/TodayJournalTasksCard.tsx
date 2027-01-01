@@ -32,20 +32,20 @@ export interface TodayJournalTasksCardProps {
 
 export function TodayJournalTasksCard({
   initialTodayEntry,
-  initialTasks = [],
+  initialTasks,
   onTaskChanged,
 }: TodayJournalTasksCardProps) {
   const toast = useToast();
   const todayStr = getTodayString();
 
-  const [tasks, setTasks] = useState<TodayTaskItem[]>(initialTasks);
+  const [tasks, setTasks] = useState<TodayTaskItem[]>(initialTasks ?? []);
   const [hasEntry, setHasEntry] = useState<boolean>(Boolean(initialTodayEntry));
   const [newTaskTitle, setNewTaskTitle] = useState('');
   const [addingTask, setAddingTask] = useState(false);
 
   // Sync state if props update from dashboard summary
   useEffect(() => {
-    if (initialTasks) {
+    if (initialTasks !== undefined) {
       setTasks(initialTasks);
     }
   }, [initialTasks]);
@@ -54,7 +54,7 @@ export function TodayJournalTasksCard({
     setHasEntry(Boolean(initialTodayEntry));
   }, [initialTodayEntry]);
 
-  // Fetch directly from journal endpoint for today to guarantee fresh data
+  // Fetch directly from journal endpoint for today only if initial props were not provided
   const fetchTodayData = useCallback(async () => {
     try {
       const res = await api.get<{ entry?: { id: string; tasks?: TodayTaskItem[] } }>(
@@ -74,8 +74,10 @@ export function TodayJournalTasksCard({
   }, [todayStr]);
 
   useEffect(() => {
-    fetchTodayData();
-  }, [fetchTodayData]);
+    if (initialTodayEntry === undefined && initialTasks === undefined) {
+      fetchTodayData();
+    }
+  }, [fetchTodayData, initialTodayEntry, initialTasks]);
 
   const todayFormatted = formatDate(new Date().toISOString(), {
     weekday: 'long',

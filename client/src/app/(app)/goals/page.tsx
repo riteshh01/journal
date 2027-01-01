@@ -156,6 +156,7 @@ export default function GoalsPage() {
   const handleQuickProgress = async (goal: Goal, delta: number) => {
     const nextProgress = Math.min(Math.max(goal.progress + delta, 0), 100);
     const nextStatus: GoalStatus = nextProgress === 100 ? 'completed' : goal.status;
+    const prevGoals = [...goals];
 
     try {
       // Optimistic update
@@ -171,8 +172,9 @@ export default function GoalsPage() {
       });
 
       setGoals((prev) => prev.map((g) => (g.id === goal.id ? res.goal : g)));
-    } catch {
-      fetchGoals();
+    } catch (err: any) {
+      setGoals(prevGoals);
+      toast.error(err?.message || 'Failed to update goal progress');
     }
   };
 

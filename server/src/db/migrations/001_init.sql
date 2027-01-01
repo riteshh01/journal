@@ -1,6 +1,7 @@
 -- 001_init.sql: Initial schema for Personal Journal & Life Dashboard
 
 CREATE EXTENSION IF NOT EXISTS "pgcrypto";
+CREATE EXTENSION IF NOT EXISTS "pg_trgm";
 
 DO $$ BEGIN
   CREATE TYPE priority_level AS ENUM ('low', 'medium', 'high');
@@ -41,6 +42,9 @@ CREATE TABLE IF NOT EXISTS journal_entries (
   UNIQUE (user_id, entry_date)
 );
 CREATE INDEX IF NOT EXISTS idx_journal_user_date ON journal_entries (user_id, entry_date DESC);
+CREATE INDEX IF NOT EXISTS idx_journal_user_date_id ON journal_entries (user_id, entry_date DESC, id DESC);
+CREATE INDEX IF NOT EXISTS idx_journal_title_trgm ON journal_entries USING gin (title gin_trgm_ops);
+CREATE INDEX IF NOT EXISTS idx_journal_content_trgm ON journal_entries USING gin (content gin_trgm_ops);
 
 CREATE TABLE IF NOT EXISTS goals (
   id           UUID PRIMARY KEY DEFAULT gen_random_uuid(),

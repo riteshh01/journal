@@ -136,9 +136,8 @@ export default function CodingPage() {
     } catch (_) { }
 
     setEditingPlatform(null);
-    setLoading(true);
+    setRefreshing(true);
     toast.success('Coding handle saved');
-    fetchCodingStats(updated);
   };
 
   const platforms: CodingPlatform[] = ['leetcode', 'codeforces', 'codechef', 'gfg'];
