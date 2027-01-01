@@ -37,7 +37,6 @@ export interface JournalEntry {
   entry_date: string;
   title: string;
   content: string;
-  mood: number | null;
   tasks?: JournalTask[];
   created_at: string;
   updated_at: string;

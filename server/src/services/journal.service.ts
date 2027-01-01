@@ -48,7 +48,6 @@ export class JournalService {
         TO_CHAR(je.entry_date, 'YYYY-MM-DD') AS entry_date,
         je.title,
         je.content,
-        je.mood,
         je.created_at,
         je.updated_at,
         COUNT(jt.id)::int AS task_count,
@@ -75,7 +74,7 @@ export class JournalService {
   ): Promise<JournalEntry | null> {
     const res = await query<JournalEntry>(
       `
-      SELECT id, user_id, TO_CHAR(entry_date, 'YYYY-MM-DD') AS entry_date, title, content, mood, created_at, updated_at
+      SELECT id, user_id, TO_CHAR(entry_date, 'YYYY-MM-DD') AS entry_date, title, content, created_at, updated_at
       FROM journal_entries
       WHERE user_id = $1 AND entry_date = $2
       `,
@@ -103,21 +102,20 @@ export class JournalService {
   static async upsertEntry(
     userId: string,
     date: string,
-    data: { title: string; content: string; mood?: number | null }
+    data: { title: string; content: string }
   ): Promise<JournalEntry> {
     const res = await query<JournalEntry>(
       `
-      INSERT INTO journal_entries (user_id, entry_date, title, content, mood)
-      VALUES ($1, $2, $3, $4, $5)
+      INSERT INTO journal_entries (user_id, entry_date, title, content)
+      VALUES ($1, $2, $3, $4)
       ON CONFLICT (user_id, entry_date)
       DO UPDATE SET
         title = EXCLUDED.title,
         content = EXCLUDED.content,
-        mood = EXCLUDED.mood,
         updated_at = now()
-      RETURNING id, user_id, TO_CHAR(entry_date, 'YYYY-MM-DD') AS entry_date, title, content, mood, created_at, updated_at
+      RETURNING id, user_id, TO_CHAR(entry_date, 'YYYY-MM-DD') AS entry_date, title, content, created_at, updated_at
       `,
-      [userId, date, data.title, data.content, data.mood ?? null]
+      [userId, date, data.title, data.content]
     );
 
     const entry = res.rows[0];

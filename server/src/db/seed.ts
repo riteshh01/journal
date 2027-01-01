@@ -57,16 +57,16 @@ async function seed() {
       console.log('Seeding initial journal entries across past weeks...');
       await client.query(
         `
-        INSERT INTO journal_entries (user_id, entry_date, title, content, mood)
+        INSERT INTO journal_entries (user_id, entry_date, title, content)
         VALUES
-          ($1, CURRENT_DATE, 'A New Chapter of Intentional Living', 'Today marked the completion of the life dashboard project. Everything is clean, focused, and minimal. Clarity comes from constraints.', 5),
-          ($1, CURRENT_DATE - INTERVAL '1 day', 'Deep Work & Evening Walk', 'Finished the core backend architecture. Spent the evening walking through the neighborhood while listening to ambient music.', 4),
-          ($1, CURRENT_DATE - INTERVAL '3 days', 'Solving Complex SQL Aggregations', 'Designed the dashboard summary queries with single-pass CTEs. Everything runs under 5ms.', 5),
-          ($1, CURRENT_DATE - INTERVAL '5 days', 'Rest and Recharge', 'Took time off the screen. Read three chapters of Seneca. Stillness is essential for long-term endurance.', 4),
-          ($1, CURRENT_DATE - INTERVAL '8 days', 'Weekly System Audit', 'Reviewed all goals and streamlined priorities. Eliminated two unnecessary meetings from next week.', 3),
-          ($1, CURRENT_DATE - INTERVAL '12 days', 'Pushing Forward on Fitness', 'Ran 7km in the morning fog. Felt energized throughout the entire workday.', 5),
-          ($1, CURRENT_DATE - INTERVAL '15 days', 'Overcoming Creative Friction', 'Felt a bit sluggish at start, but a 25-minute Pomodoro helped regain rhythm. Progress over perfection.', 3),
-          ($1, CURRENT_DATE - INTERVAL '22 days', 'Reflecting on Monthly Milestones', 'Reviewed monthly milestones. Solid consistency on reading and training.', 4)
+          ($1, CURRENT_DATE, 'A New Chapter of Intentional Living', 'Today marked the completion of the life dashboard project. Everything is clean, focused, and minimal. Clarity comes from constraints.'),
+          ($1, CURRENT_DATE - INTERVAL '1 day', 'Deep Work & Evening Walk', 'Finished the core backend architecture. Spent the evening walking through the neighborhood while listening to ambient music.'),
+          ($1, CURRENT_DATE - INTERVAL '3 days', 'Solving Complex SQL Aggregations', 'Designed the dashboard summary queries with single-pass CTEs. Everything runs under 5ms.'),
+          ($1, CURRENT_DATE - INTERVAL '5 days', 'Rest and Recharge', 'Took time off the screen. Read three chapters of Seneca. Stillness is essential for long-term endurance.'),
+          ($1, CURRENT_DATE - INTERVAL '8 days', 'Weekly System Audit', 'Reviewed all goals and streamlined priorities. Eliminated two unnecessary meetings from next week.'),
+          ($1, CURRENT_DATE - INTERVAL '12 days', 'Pushing Forward on Fitness', 'Ran 7km in the morning fog. Felt energized throughout the entire workday.'),
+          ($1, CURRENT_DATE - INTERVAL '15 days', 'Overcoming Creative Friction', 'Felt a bit sluggish at start, but a 25-minute Pomodoro helped regain rhythm. Progress over perfection.'),
+          ($1, CURRENT_DATE - INTERVAL '22 days', 'Reflecting on Monthly Milestones', 'Reviewed monthly milestones. Solid consistency on reading and training.')
         ON CONFLICT (user_id, entry_date) DO NOTHING
         `,
         [user.id]

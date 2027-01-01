@@ -48,12 +48,11 @@ export class JournalController {
   static async upsertEntry(req: AuthenticatedRequest, res: Response): Promise<void> {
     try {
       const { date } = req.params;
-      const { title, content, mood } = req.body;
+      const { title, content } = req.body;
 
       const entry = await JournalService.upsertEntry(req.user!.userId, date, {
         title,
         content,
-        mood,
       });
 
       sendSuccess(res, { entry }, 200);

@@ -37,11 +37,6 @@ export interface DashboardSummary {
     tasksAdded: number;
     tasksCompleted: number;
   }[];
-  moodTrend: {
-    date: string;
-    label: string;
-    mood: number | null;
-  }[];
   goalsByCategory: {
     category: string;
     count: number;
@@ -157,7 +152,6 @@ export class DashboardService {
         (
           je.id IS NOT NULL AND (
             LENGTH(TRIM(je.content)) > 0
-            OR je.mood IS NOT NULL
             OR (je.title IS NOT NULL AND je.title != ('Journal Entry - ' || TO_CHAR(d.day_date, 'YYYY-MM-DD')) AND LENGTH(TRIM(je.title)) > 0)
           )
         ) AS journal_written,
@@ -170,33 +164,13 @@ export class DashboardService {
       LEFT JOIN journal_tasks jt
         ON jt.user_id = $1
         AND jt.journal_entry_id = je.id
-      GROUP BY d.day_date, je.id, je.title, je.content, je.mood
+      GROUP BY d.day_date, je.id, je.title, je.content
       ORDER BY d.day_date ASC
       `,
       [userId, validDate]
     );
 
-    // 6. Mood trend (Last 30 days)
-    const moodRes = await query<{ date: string; label: string; mood: number | null }>(
-      `
-      WITH days AS (
-        SELECT (COALESCE($2::DATE, CURRENT_DATE) - (n || ' days')::interval)::DATE AS day_date
-        FROM generate_series(29, 0, -1) AS n
-      )
-      SELECT
-        TO_CHAR(d.day_date, 'YYYY-MM-DD') AS date,
-        TO_CHAR(d.day_date, 'Mon DD') AS label,
-        je.mood
-      FROM days d
-      LEFT JOIN journal_entries je
-        ON je.user_id = $1
-        AND je.entry_date = d.day_date
-      ORDER BY d.day_date ASC
-      `,
-      [userId, validDate]
-    );
-
-    // 7. Goals by category
+    // 6. Goals by category
     const categoryRes = await query<{ category: string; count: number }>(
       `
       SELECT COALESCE(category, 'General') AS category, COUNT(*)::int AS count
@@ -303,11 +277,6 @@ export class DashboardService {
         journalWritten: Boolean(r.journal_written),
         tasksAdded: r.tasks_added,
         tasksCompleted: r.tasks_completed,
-      })),
-      moodTrend: moodRes.rows.map((r) => ({
-        date: r.date,
-        label: r.label,
-        mood: r.mood !== null ? Number(r.mood) : null,
       })),
       goalsByCategory: categoryRes.rows.map((r) => ({
         category: r.category,

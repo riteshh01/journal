@@ -5,7 +5,6 @@ import {
   ResponsiveContainer,
   ComposedChart,
   Bar,
-  LineChart,
   Line,
   XAxis,
   YAxis,
@@ -31,7 +30,7 @@ interface DashboardChartsProps {
 }
 
 export function DashboardCharts({ data }: DashboardChartsProps) {
-  const { stats, moodTrend, activeGoals, dailyActivity = [] } = data;
+  const { stats, activeGoals, dailyActivity = [] } = data;
   const [timeframe, setTimeframe] = useState<'7d' | '14d' | '30d'>('14d');
 
   // Filter daily data based on selected timeframe
@@ -133,21 +132,6 @@ export function DashboardCharts({ data }: DashboardChartsProps) {
     return null;
   };
 
-  // Tooltip for Mood Trend
-  const MoodTooltip = ({ active, payload, label }: any) => {
-    if (active && payload && payload.length) {
-      return (
-        <div className="bg-surface border border-border p-2.5 rounded-md shadow-none text-xs">
-          <p className="font-semibold text-text">{label}</p>
-          <p className="text-text-muted mt-0.5">
-            Mood: <span className="text-accent font-semibold">{payload[0].value} / 5</span>
-          </p>
-        </div>
-      );
-    }
-    return null;
-  };
-
   // Bar sizes according to timeframe
   const maxBarSize = timeframe === '7d' ? 20 : timeframe === '14d' ? 12 : 7;
 
@@ -198,10 +182,8 @@ export function DashboardCharts({ data }: DashboardChartsProps) {
         </Card>
       </div>
 
-      {/* 2. Top Charts Row: Advanced Journal Activity & Mood Trend */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Advanced Journal Activity Composed Chart */}
-        <Card className="flex flex-col justify-between">
+      {/* 2. Journal Activity Chart */}
+      <Card className="flex flex-col justify-between">
           <div>
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 mb-2 border-b border-border/70">
               <div>
@@ -347,34 +329,6 @@ export function DashboardCharts({ data }: DashboardChartsProps) {
             </div>
           </div>
         </Card>
-
-        {/* Mood Trend (30 Days) */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Mood Trend</CardTitle>
-            <CardDescription>Daily rating (1 to 5) over the past 30 days</CardDescription>
-          </CardHeader>
-          <div className="h-64 w-full pt-2">
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={moodTrend} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                <XAxis dataKey="label" stroke="#888888" fontSize={11} tickLine={false} interval={4} />
-                <YAxis domain={[1, 5]} ticks={[1, 2, 3, 4, 5]} stroke="#888888" fontSize={11} tickLine={false} />
-                <Tooltip content={<MoodTooltip />} />
-                <Line
-                  type="monotone"
-                  dataKey="mood"
-                  name="Mood"
-                  stroke="var(--accent)"
-                  strokeWidth={2}
-                  dot={{ r: 3, fill: 'var(--accent)', strokeWidth: 0 }}
-                  activeDot={{ r: 5 }}
-                  connectNulls={true}
-                />
-              </LineChart>
-            </ResponsiveContainer>
-          </div>
-        </Card>
-      </div>
 
       {/* 3. Active Goals Progress */}
       <Card>

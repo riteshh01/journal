@@ -19,7 +19,6 @@ export const journalParamSchema = z.object({
 export const upsertJournalSchema = z.object({
   title: z.string().trim().min(1, 'Title cannot be empty').max(200),
   content: z.string().default(''),
-  mood: z.coerce.number().int().min(1).max(5).nullable().optional(),
 });
 
 export const journalQuerySchema = z.object({

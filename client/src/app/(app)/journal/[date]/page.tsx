@@ -36,7 +36,6 @@ export default function JournalDateEntryPage() {
   const [entry, setEntry] = useState<JournalEntry | null>(null);
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
-  const [mood, setMood] = useState<number | null>(null);
   const [tasks, setTasks] = useState<JournalTask[]>([]);
   const [newTaskTitle, setNewTaskTitle] = useState('');
   const [addingTask, setAddingTask] = useState(false);
@@ -75,7 +74,6 @@ export default function JournalDateEntryPage() {
         setEntry(res.entry);
         setTitle(res.entry.title || '');
         setContent(res.entry.content || '');
-        setMood(res.entry.mood ?? null);
         setTasks(res.entry.tasks || []);
       }
     } catch (err: any) {
@@ -84,7 +82,6 @@ export default function JournalDateEntryPage() {
         setEntry(null);
         setTitle('');
         setContent('');
-        setMood(null);
         setTasks([]);
       } else {
         setError(err.message || 'Failed to fetch entry');
@@ -181,7 +178,6 @@ export default function JournalDateEntryPage() {
       const res = await api.put<{ entry: JournalEntry }>(`/journal/${dateStr}`, {
         title: title.trim(),
         content: content,
-        mood: mood,
       });
 
       setEntry(res.entry);
@@ -216,14 +212,6 @@ export default function JournalDateEntryPage() {
       setDeleting(false);
     }
   };
-
-  const moodOptions = [
-    { value: 1, label: '1 - Low' },
-    { value: 2, label: '2 - Down' },
-    { value: 3, label: '3 - Neutral' },
-    { value: 4, label: '4 - Good' },
-    { value: 5, label: '5 - Great' },
-  ];
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">
@@ -289,7 +277,7 @@ export default function JournalDateEntryPage() {
             </div>
           )}
 
-          {/* Entry Title & Mood Selector Card */}
+          {/* Entry Title Card */}
           <Card className="space-y-4">
             <Input
               label="Entry Title"
@@ -299,27 +287,6 @@ export default function JournalDateEntryPage() {
               required
               className="text-base font-semibold"
             />
-
-            {/* Mood Selector (1 to 5) */}
-            <div className="space-y-1.5">
-              <label className="text-xs font-medium text-text">Daily Mood (Optional)</label>
-              <div className="grid grid-cols-5 gap-2">
-                {moodOptions.map((opt) => (
-                  <button
-                    key={opt.value}
-                    type="button"
-                    onClick={() => setMood(mood === opt.value ? null : opt.value)}
-                    className={`py-2 px-1 text-xs font-semibold rounded-md border transition-colors ${
-                      mood === opt.value
-                        ? 'bg-accent text-accent-contrast border-accent'
-                        : 'bg-background text-text border-border hover:bg-surface-hover'
-                    }`}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
-              </div>
-            </div>
           </Card>
 
           {/* Daily Tasks / Action Items Card */}

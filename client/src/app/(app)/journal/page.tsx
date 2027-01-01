@@ -3,7 +3,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { BookOpen, Plus, Calendar, Search, Smile, Frown, Meh, AlertCircle } from 'lucide-react';
+import { BookOpen, Plus, Calendar, Search, AlertCircle } from 'lucide-react';
 import { api } from '../../../lib/api';
 import { JournalEntry } from '../../../types';
 import { formatDate, getTodayString } from '../../../lib/utils';
@@ -48,16 +48,6 @@ export default function JournalPage() {
     return e.title.toLowerCase().includes(term) || e.content.toLowerCase().includes(term);
   });
 
-  const renderMoodBadge = (mood: number | null) => {
-    if (!mood) return null;
-    const moodLabels = ['', 'Very Low', 'Low', 'Neutral', 'Good', 'Excellent'];
-    return (
-      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs bg-background border border-border text-text font-medium">
-        <span>Mood: {mood}/5</span>
-      </span>
-    );
-  };
-
   return (
     <div className="space-y-8">
       {/* Page Header */}
@@ -65,7 +55,7 @@ export default function JournalPage() {
         <div>
           <h1 className="text-2xl font-bold text-text tracking-tight">Journal</h1>
           <p className="text-xs text-text-muted mt-1">
-            Capture daily reflections, ideas, and mood trends. One entry per day.
+            Capture daily reflections and ideas. One entry per day.
           </p>
         </div>
         <Button
@@ -155,7 +145,6 @@ export default function JournalPage() {
                             {entry.title}
                           </h3>
                         </div>
-                        {renderMoodBadge(entry.mood)}
                       </div>
 
                       <p className="text-xs text-text-muted mt-2 line-clamp-2 leading-relaxed">

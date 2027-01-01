@@ -25,7 +25,6 @@ export interface JournalEntry {
   entry_date: string;
   title: string;
   content: string;
-  mood: number | null;
   tasks?: JournalTask[];
   task_count?: number;
   completed_task_count?: number;
@@ -127,11 +126,6 @@ export interface DashboardSummary {
     count: number;
   }[];
   dailyActivity?: JournalDailyActivity[];
-  moodTrend: {
-    date: string;
-    label: string;
-    mood: number | null;
-  }[];
   goalsByCategory: {
     category: string;
     count: number;
